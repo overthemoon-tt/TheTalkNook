@@ -85,7 +85,7 @@ function getResponse() {
 }
 var HEADERS = { TSS_SHELL: "X-TSS_SHELL" };
 async function getStartManifest(matchedRoutes) {
-  const { tsrStartManifest } = await import("../_tanstack-start-manifest_v-CIjJanhB.mjs");
+  const { tsrStartManifest } = await import("../_tanstack-start-manifest_v-LpjIcbU3.mjs");
   const startManifest = tsrStartManifest();
   let routes = startManifest.routes;
   routes[rootRouteId];
@@ -107,7 +107,7 @@ async function getStartManifest(matchedRoutes) {
 const manifest = {
   "96c8deb2eeea00f12084f43dcfec35745451684544f42f101ff4819dfdf40117": {
     functionName: "notifyBooking_createServerFn_handler",
-    importer: () => import("./notify-booking-BY6avn1r.mjs")
+    importer: () => import("./notify-booking-4TY7raEe.mjs")
   }
 };
 async function getServerFnById(id, access) {
@@ -1337,8 +1337,8 @@ var getBaseManifest = getProdBaseManifest;
 var createEarlyHintsForRequest = createEarlyHintsCollector;
 async function loadEntries() {
   const [routerEntry, startEntry, pluginAdapters] = await Promise.all([
-    import("./router-BVC91GG6.mjs").then((n) => n.r),
-    import("./start-DxZ-f-kD.mjs"),
+    import("./router-Dq_s9sSK.mjs").then((n) => n.r),
+    import("./start-UullcYwz.mjs"),
     import("./empty-plugin-adapters-BFgPZ6_d.mjs")
   ]);
   return {

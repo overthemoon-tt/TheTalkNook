@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
 import { SiteShell } from "@/components/SiteShell";
 import { ReviewsSection } from "@/components/ReviewsSection";
-import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -14,14 +13,25 @@ export const Route = createFileRoute("/")({
   }),
   loader: async () => {
     try {
-      const { data, error } = await supabase
-        .from("public_reviews" as any)
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(4);
-      return { reviews: (data as any[]) || [], errorMsg: error?.message ?? null };
+      const url =
+        import.meta.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+      const key =
+        import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+        process.env.SUPABASE_PUBLISHABLE_KEY;
+  
+      if (!url || !key) {
+        return { reviews: [] as any[], errorMsg: "Missing Supabase settings" };
+      }
+  
+      const res = await fetch(
+        `${url}/rest/v1/public_reviews?select=*&order=created_at.desc&limit=4`,
+        { headers: { apikey: key, Authorization: `Bearer ${key}` } }
+      );
+      if (!res.ok) {
+        return { reviews: [] as any[], errorMsg: `Request failed (${res.status})` };
+      }
+      return { reviews: (await res.json()) as any[], errorMsg: null as string | null };
     } catch (e: any) {
-      console.error("Reviews loader failed:", e);
       return { reviews: [] as any[], errorMsg: e?.message || "Loader failed" };
     }
   },
