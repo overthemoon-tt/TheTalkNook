@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
 import { SiteShell } from "@/components/SiteShell";
+import { ReviewsSection } from "@/components/ReviewsSection";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -10,13 +12,28 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "The Talk Nook — নিজের কথা বলার একটি জায়গা" },
     ],
   }),
+  loader: async () => {
+    try {
+      const { data, error } = await supabase
+        .from("public_reviews" as any)
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(4);
+      return { reviews: (data as any[]) || [], errorMsg: error?.message ?? null };
+    } catch (e: any) {
+      console.error("Reviews loader failed:", e);
+      return { reviews: [] as any[], errorMsg: e?.message || "Loader failed" };
+    }
+  },
   component: Index,
 });
 
 function Index() {
+  const { reviews, errorMsg } = Route.useLoaderData();
   return (
     <SiteShell>
       <Hero />
+      <ReviewsSection reviews={reviews} errorMsg={errorMsg} />
     </SiteShell>
   );
 }
